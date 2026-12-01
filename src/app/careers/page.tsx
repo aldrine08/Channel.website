@@ -85,13 +85,10 @@ export default function CareersPage() {
             Explore Available Positions.
           </h2>
 
-          <p className="mt-6 max-w-2xl leading-8 text-slate-600">
-            Discover currently published opportunities
-            and take the next step in your professional journey.
-          </p>
+          <p className="mt-6 max-w-2xl leading-8 text-slate-600">Discover currently published opportunities. Select a vacancy poster to review the application instructions and take the next step in your career.</p>
 
           {publishedJobs.length > 0 ? (
-            <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            <div className="mt-12 grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
               {publishedJobs.map((job) => (
                 <JobCard key={job.id} job={job} />
               ))}

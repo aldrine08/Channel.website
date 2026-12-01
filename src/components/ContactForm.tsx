@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { Send, Mail, CheckCircle2 } from "lucide-react";
 
 type FormValues = {
   name: string;
@@ -22,6 +22,8 @@ const initialValues: FormValues = {
   website: "",
 };
 
+const APPLICATION_EMAIL = "info@channelhrconsultants.co.ke";
+
 const serviceOptions = [
   "Recruitment & Selection",
   "HR Consulting",
@@ -34,11 +36,7 @@ const serviceOptions = [
 
 export default function ContactForm() {
   const [values, setValues] = useState<FormValues>(initialValues);
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<
-    "idle" | "success" | "error"
-  >("idle");
-  const [feedback, setFeedback] = useState("");
+  const [emailPrepared, setEmailPrepared] = useState(false);
 
   function updateField(
     field: keyof FormValues,
@@ -49,51 +47,58 @@ export default function ContactForm() {
       [field]: value,
     }));
 
-    setStatus("idle");
-    setFeedback("");
+    setEmailPrepared(false);
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Prepare the email subject.
+  const emailSubject = `Website Enquiry - ${values.service}`;
+
+  // Prepare the email body using the visitor's form information.
+  const emailBody = [
+    "Dear Channel Human Resources Consultants Team,",
+    "",
+    "I would like to make an enquiry regarding your services.",
+    "",
+    "CONTACT INFORMATION",
+    "--------------------",
+    `Full Name: ${values.name}`,
+    `Email Address: ${values.email}`,
+    `Phone Number: ${values.phone || "Not provided"}`,
+    `Service of Interest: ${values.service}`,
+    "",
+    "MESSAGE",
+    "--------------------",
+    values.message,
+    "",
+    "Kind regards,",
+    values.name,
+  ].join("\n");
+
+  // Default email application.
+  const mailtoUrl =
+    `mailto:${APPLICATION_EMAIL}` +
+    `?subject=${encodeURIComponent(emailSubject)}` +
+    `&body=${encodeURIComponent(emailBody)}`;
+
+  // Gmail browser fallback.
+  const gmailUrl =
+    `https://mail.google.com/mail/?view=cm&fs=1` +
+    `&to=${encodeURIComponent(APPLICATION_EMAIL)}` +
+    `&su=${encodeURIComponent(emailSubject)}` +
+    `&body=${encodeURIComponent(emailBody)}`;
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (loading) return;
+    // Basic honeypot check.
+    if (values.website.trim()) return;
 
-    setLoading(true);
-    setStatus("idle");
-    setFeedback("");
+    // Show the fallback option if the visitor's mail application
+    // does not open automatically.
+    setEmailPrepared(true);
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(values),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.error || "Unable to send your enquiry."
-        );
-      }
-
-      setStatus("success");
-      setFeedback(
-        "Your enquiry has been submitted successfully."
-      );
-      setValues(initialValues);
-    } catch (error) {
-      setStatus("error");
-      setFeedback(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
+    // Open the visitor's configured email application.
+    window.location.href = mailtoUrl;
   }
 
   const inputClass =
@@ -107,9 +112,13 @@ export default function ContactForm() {
     >
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className="text-sm font-semibold text-[#10243A]">
+          <label
+            htmlFor="contact-name"
+            className="text-sm font-semibold text-[#10243A]"
+          >
             Full Name *
           </label>
+
           <input
             id="contact-name"
             type="text"
@@ -124,9 +133,13 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label htmlFor="contact-email" className="text-sm font-semibold text-[#10243A]">
+          <label
+            htmlFor="contact-email"
+            className="text-sm font-semibold text-[#10243A]"
+          >
             Email Address *
           </label>
+
           <input
             id="contact-email"
             type="email"
@@ -143,9 +156,13 @@ export default function ContactForm() {
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-phone" className="text-sm font-semibold text-[#10243A]">
+          <label
+            htmlFor="contact-phone"
+            className="text-sm font-semibold text-[#10243A]"
+          >
             Phone Number
           </label>
+
           <input
             id="contact-phone"
             type="tel"
@@ -159,9 +176,13 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label htmlFor="contact-service" className="text-sm font-semibold text-[#10243A]">
+          <label
+            htmlFor="contact-service"
+            className="text-sm font-semibold text-[#10243A]"
+          >
             Service of Interest *
           </label>
+
           <select
             id="contact-service"
             required
@@ -170,6 +191,7 @@ export default function ContactForm() {
             className={inputClass}
           >
             <option value="">Select a service</option>
+
             {serviceOptions.map((service) => (
               <option key={service} value={service}>
                 {service}
@@ -180,9 +202,13 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="contact-message" className="text-sm font-semibold text-[#10243A]">
+        <label
+          htmlFor="contact-message"
+          className="text-sm font-semibold text-[#10243A]"
+        >
           Your Message *
         </label>
+
         <textarea
           id="contact-message"
           rows={6}
@@ -196,9 +222,10 @@ export default function ContactForm() {
         />
       </div>
 
-      {/* Honeypot field: hidden from normal visitors */}
+      {/* Honeypot field */}
       <div className="absolute -left-[9999px]" aria-hidden="true">
         <label htmlFor="contact-website">Website</label>
+
         <input
           id="contact-website"
           type="text"
@@ -214,30 +241,46 @@ export default function ContactForm() {
         Please do not include passwords or sensitive personal documents.
       </p>
 
-      {status !== "idle" && (
+      {/* EMAIL PREPARATION NOTICE */}
+      {emailPrepared && (
         <div
-          role={status === "error" ? "alert" : "status"}
-          className={`flex items-start gap-3 rounded-lg p-4 text-sm ${
-            status === "success"
-              ? "bg-green-50 text-green-800"
-              : "bg-red-50 text-red-800"
-          }`}
+          role="status"
+          className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900"
         >
-          {status === "success" ? (
+          <div className="flex items-start gap-3">
             <CheckCircle2 size={20} className="shrink-0" />
-          ) : (
-            <AlertCircle size={20} className="shrink-0" />
-          )}
-          <span>{feedback}</span>
+
+            <div>
+              <p className="font-semibold">
+                Your enquiry email has been prepared.
+              </p>
+
+              <p className="mt-1 leading-6">
+                Review your details in your email application
+                and click Send to submit your enquiry to
+                Channel HR Consultants.
+              </p>
+
+              <a
+                href={gmailUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 font-bold text-[#10243A] underline underline-offset-4 hover:text-[#9B793E]"
+              >
+                <Mail size={17} />
+                Open Gmail instead
+              </a>
+            </div>
+          </div>
         </div>
       )}
 
+      {/* SEND ENQUIRY BUTTON */}
       <button
         type="submit"
-        disabled={loading}
-        className="inline-flex items-center gap-3 rounded-lg bg-[#10243A] px-8 py-4 text-sm font-bold text-white transition-colors hover:bg-[#25445F] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex items-center gap-3 rounded-lg bg-[#10243A] px-8 py-4 text-sm font-bold text-white transition-colors hover:bg-[#25445F] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A56B]"
       >
-        {loading ? "Sending..." : "Send Enquiry"}
+        Send Enquiry
         <Send size={18} />
       </button>
     </form>
