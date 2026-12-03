@@ -91,6 +91,19 @@ export const jobs: Job[] = [
     status: "published",
   },
 
+  {
+    id: "legal-officer-001",
+    slug: "legal-officer",
+    title: "Legal Officer",
+    location: "Nairobi, Karen",
+    employmentType: "Full-time",
+    department: "Legal",
+    closingDate: "2026-12-31",
+    summary: "Opportunity to join our client's legal team.",
+    posterImage: "/jobs/legal-officer.jpeg",
+    status: "published",
+  },
+
 ];
 
 
