@@ -12,7 +12,7 @@ const navigation = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
-  { label: "Careers", href: "/careers" },
+  { label: "Careers & Job Openings", href: "/careers" },
   { label: "Contact", href: "/contact" },
 ];
 
