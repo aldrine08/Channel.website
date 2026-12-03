@@ -82,7 +82,7 @@ export const jobs: Job[] = [
     id: "interior-business-development-001",
     slug: "interior-business-development",
     title: "Interior Business Development Specialist",
-    location: "Nairobi, Karen",
+    location: "Nairobi, Kilimani",
     employmentType: "Full-time",
     department: "Business Development",
     closingDate: "2026-12-31",
@@ -95,7 +95,7 @@ export const jobs: Job[] = [
     id: "legal-officer-001",
     slug: "legal-officer",
     title: "Legal Officer",
-    location: "Nairobi, Karen",
+    location: "Nairobi, Eastleigh",
     employmentType: "Full-time",
     department: "Legal",
     closingDate: "2026-12-31",
@@ -103,6 +103,20 @@ export const jobs: Job[] = [
     posterImage: "/jobs/legal-officer.jpeg",
     status: "published",
   },
+
+  {
+    id: "internal-auditor-001",
+    slug: "internal-auditor",
+    title: "Internal Auditor",
+    location: "Nairobi, Karen",
+    employmentType: "Full-time",
+    department: "Legal",
+    closingDate: "2026-12-31",
+    summary: "Opportunity to join our client's legal team.",
+    posterImage: "/jobs/internal-auditor.png",
+    status: "published",
+  },
+
 
 ];
 
